@@ -9,6 +9,7 @@ const { currentPath, defaultMode = 'human' } = Astro.props;
 const navLinks = [
   { href: '/', match: '/', label: 'Home', cmd: '~/' },
   { href: '/publications/', match: '/publications/', label: 'Papers', cmd: './papers' },
+  { href: '/resources/', match: '/resources/', label: 'Resources', cmd: './resources' },
   { href: '/#contact', match: '/#contact', label: 'Contact', cmd: './contact' },
 ];
 
@@ -161,7 +162,6 @@ function isActive(match: string, current: string): boolean {
             );
           })
         }
-        <a href="/resources/" class="mobile-nav-link">Resources (AI Roadmap)</a>
         <a href="/agent/" class="mobile-nav-link font-mono-meta">/agent/ (Markdown Hub)</a>
         <div style="display: flex; gap: 0.5rem; padding-top: 0.5rem; border-top: 1px solid var(--border); margin-top: 0.35rem;">
           <button
@@ -467,6 +467,25 @@ function isActive(match: string, current: string): boolean {
     .mobile-only-ctl,
     .mobile-drawer {
       display: none !important;
+    }
+  }
+
+  @media (min-width: 820px) and (max-width: 1023px) {
+    .desktop-nav {
+      gap: 0.08rem;
+    }
+    .nav-item {
+      padding: 0.32rem 0.45rem;
+      font-size: 0.84rem;
+    }
+    :global(html[data-ui-mode="tokenmaxxer"]) .brand-link::after {
+      font-size: 0.76rem;
+    }
+    :global(html[data-ui-mode="tokenmaxxer"]) .nav-item {
+      padding: 0.3rem 0.36rem;
+    }
+    :global(html[data-ui-mode="tokenmaxxer"]) .nav-item::after {
+      font-size: 0.73rem;
     }
   }
 </style>
