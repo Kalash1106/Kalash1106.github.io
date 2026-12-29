@@ -1,0 +1,83 @@
+---
+import { Picture } from 'astro:assets';
+import portrait from '../../assets/portrait.jpg';
+import openbot from '../../assets/openbot.jpg';
+import { profile } from '../../data/profile';
+import { termify } from '../../lib/glossary';
+
+const { intro } = profile;
+---
+
+<section class="hero" aria-labelledby="hero-name">
+  <div class="hero-copy">
+    <div
+      class="tokenmaxxer-only-flex font-mono-meta"
+      style="align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; padding: 0.45rem 0.75rem; margin-bottom: 1.15rem; background: var(--surface); border: 1px solid var(--border); font-size: 0.76rem;"
+    >
+      <span>
+        <span style="color: var(--accent);">fractal analytics</span> · {profile.location.toLowerCase()} · senior ai research engineer
+      </span>
+      <button
+        type="button"
+        data-open-shell-trigger
+        style="background: none; border: none; padding: 0; color: var(--fg-muted); font-family: inherit; font-size: inherit;"
+      >
+        shell: <strong style="color: var(--accent-secondary);">/</strong> or <strong style="color: var(--accent-secondary);">⌘K</strong>
+      </button>
+    </div>
+
+    <p class="hero-eyebrow">{intro.eyebrow}</p>
+    <h1 id="hero-name" class="display hero-name">{profile.name}</h1>
+    <p class="hero-tagline">{intro.tagline}</p>
+    <p class="hero-pedigree font-mono-meta">{intro.pedigree}</p>
+
+    {intro.paragraphs.map((p) => <p class="hero-p" set:html={termify(p)} />)}
+
+    <div class="hero-links" data-hero-links>
+      <a href={`mailto:${profile.email}`} class="pill-btn pill-btn-primary">
+        <span>Email</span>
+      </a>
+      {
+        profile.links
+          .filter((l) => l.kind !== 'email')
+          .map((link) => (
+            <a href={link.url} target="_blank" rel="noopener noreferrer" class="pill-btn">
+              <span>{link.label}</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          ))
+      }
+    </div>
+  </div>
+
+  <div class="hero-photo-wrap">
+    <div class="hero-photo-ring">
+      <span class="hero-avatar-slot hero-avatar-human">
+        <Picture
+          src={portrait}
+          alt={profile.portraitAlt}
+          formats={['avif', 'webp']}
+          widths={[240, 360, 480]}
+          quality={82}
+          sizes="(min-width: 860px) 11.5rem, 8.5rem"
+          loading="eager"
+          fetchpriority="high"
+          class="hero-photo"
+        />
+      </span>
+      <span class="hero-avatar-slot hero-avatar-tokenmaxxer">
+        <Picture
+          src={openbot}
+          alt="OpenBOT avatar"
+          formats={['avif', 'webp']}
+          widths={[240, 360, 480]}
+          quality={84}
+          sizes="(min-width: 860px) 11.5rem, 8.5rem"
+          loading="lazy"
+          decoding="async"
+          class="hero-photo"
+        />
+      </span>
+    </div>
+  </div>
+</section>

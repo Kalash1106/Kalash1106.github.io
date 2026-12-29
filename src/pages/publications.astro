@@ -1,0 +1,83 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { profile } from '../data/profile';
+import { publications, publicationsMeta } from '../data/publications';
+import { buildPublicationsJsonLd } from '../lib/jsonld';
+import { termify } from '../lib/glossary';
+---
+
+<BaseLayout
+  title={`${publicationsMeta.title} — ${profile.name}`}
+  description={publicationsMeta.description}
+  canonicalPath="/publications/"
+  markdownPath="/publications.md"
+  jsonLd={buildPublicationsJsonLd}
+>
+  <header class="page-header">
+    <p class="eyebrow">Papers</p>
+    <h1 class="display page-title">{publicationsMeta.title}</h1>
+    <p class="page-lede">
+      <strong>{publications.length} peer-reviewed papers</strong> published at AI and computer-vision conferences and workshops.
+    </p>
+  </header>
+
+  <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+    {
+      publications.map((pub) => (
+        <article id={pub.id} class="surface-card paper-card" data-publication-card>
+          <div class="paper-top">
+            <span class="paper-kicker">{pub.year}</span>
+            <div class="chip-row">
+              {pub.venues.map((v) => (
+                <span
+                  class:list={[
+                    'tag-chip',
+                    v.type === 'Main Track' ? 'role-badge-main' : 'role-badge-workshop',
+                  ]}
+                  style="font-weight: 600;"
+                >
+                  {v.name}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <h2 class="display paper-title">{pub.title}</h2>
+
+          <p class="paper-authors">
+            {pub.authors.map((author, idx) => (
+              <>
+                {idx > 0 && ', '}
+                {author === profile.name ? (
+                  <strong class="paper-author-self">{author}</strong>
+                ) : (
+                  author
+                )}
+              </>
+            ))}
+          </p>
+
+          <p
+            class="paper-plain"
+            data-tech-copy={pub.summary}
+            set:html={termify(pub.plain)}
+          />
+
+          <div class="chip-row" style="margin-top: 1.15rem;">
+            {pub.links.map((link, idx) => (
+              <a
+                href={link.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class:list={['pill-btn', idx === 0 && 'pill-btn-primary']}
+              >
+                <span>{link.label}</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            ))}
+          </div>
+        </article>
+      ))
+    }
+  </div>
+</BaseLayout>

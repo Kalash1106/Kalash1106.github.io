@@ -1,0 +1,79 @@
+---
+import { profile } from '../../data/profile';
+import { timelineByYear, timelineKindLabels } from '../../data/timeline';
+
+const groups = timelineByYear();
+---
+
+<section class="section" id="journey" aria-labelledby="journey-title">
+  <div class="section-head reveal">
+    <h2 id="journey-title" class="display section-title">Journey</h2>
+  </div>
+
+  <ol class="tl" data-timeline aria-label="Career and education timeline">
+    <li class="tl-progress" aria-hidden="true"></li>
+    {
+      groups.map((g) => (
+        <li class="tl-group">
+          <h3 class="tl-year">{g.yearLabel}</h3>
+          <ol class="tl-items">
+            {g.events.map((e) => (
+              <li class="tl-item reveal" id={`tl-${e.id}`} data-tl-item data-kind={e.kind}>
+                <span class="tl-dot" aria-hidden="true" />
+                <article class="tl-card">
+                  <div class="tl-meta">
+                    <span class="tl-kind">{timelineKindLabels[e.kind]}</span>
+                    <time>{e.dateLabel}</time>
+                    {e.location && !e.place.includes(e.location) && (
+                      <span class="tl-loc">{e.location}</span>
+                    )}
+                    {e.ongoing && <span class="tl-badge tl-badge-now">Now</span>}
+                  </div>
+
+                  <h4 class="tl-title">{e.place}</h4>
+
+                  {e.roles && e.roles.length > 0 ? (
+                    <ol class="tl-roles" aria-label={`Roles at ${e.place}`}>
+                      {e.roles.map((role) => (
+                        <li class="tl-role" id={`tl-${role.id}`}>
+                          <span class="tl-role-node" aria-hidden="true" />
+                          <div class="tl-role-body">
+                            <div class="tl-role-head">
+                              <span class="tl-role-title">{role.title}</span>
+                              {role.ongoing && <span class="tl-badge tl-badge-now">Now</span>}
+                            </div>
+                            <time class="tl-role-date font-mono-meta">{role.dateLabel}</time>
+                          </div>
+                        </li>
+                      ))}
+                    </ol>
+                  ) : (
+                    <>
+                      <p class="tl-designation">{e.title}</p>
+                      {e.detail && <p class="tl-detail font-mono-meta">{e.detail}</p>}
+                    </>
+                  )}
+                </article>
+              </li>
+            ))}
+          </ol>
+        </li>
+      ))
+    }
+  </ol>
+
+  <!-- Restrained, understated credentials strip -->
+  <aside class="certs-inline reveal" aria-label="Certifications" data-certified-box>
+    <span class="certs-inline-label font-mono-meta">Certifications</span>
+    <div class="certs-inline-list">
+      {
+        profile.certifications.map((c) => (
+          <a class="certs-inline-link" href={c.url} target="_blank" rel="noopener noreferrer">
+            <span>{c.name}</span>
+            <span class="certs-inline-issuer font-mono-meta">({c.issuer}) ↗</span>
+          </a>
+        ))
+      }
+    </div>
+  </aside>
+</section>

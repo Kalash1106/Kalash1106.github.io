@@ -1,0 +1,71 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { profile } from '../data/profile';
+import { resources, resourcesIntro } from '../data/resources';
+import { buildResourcesJsonLd } from '../lib/jsonld';
+
+const ledeText = resourcesIntro.lede.replace(/\s*♥\s*$/, '');
+const jsonLd = buildResourcesJsonLd();
+---
+
+<BaseLayout
+  title={`Resources — ${profile.name}`}
+  description={resourcesIntro.description}
+  canonicalPath="/resources/"
+  markdownPath="/resources.md"
+  jsonLd={jsonLd}
+>
+  <header class="page-header">
+    <p class="eyebrow">{resourcesIntro.eyebrow}</p>
+    <h1 class="display page-title">{resourcesIntro.title}</h1>
+    <p class="page-lede">
+      {ledeText} <span class="heart-accent" aria-hidden="true">♥</span>
+    </p>
+    <p class="roadmap-note">{resourcesIntro.audience}</p>
+  </header>
+
+  <ol class="roadmap" aria-label="Chronological AI learning roadmap">
+    {
+      resources.map((item) => (
+        <li id={item.id} class="roadmap-step" data-resource-card>
+          <div class="roadmap-rail" aria-hidden="true">
+            <span class="roadmap-badge font-mono-meta">0{item.step}</span>
+          </div>
+
+          <article class="surface-card resource-card">
+            <div class="resource-top">
+              <span class="resource-stage font-mono-meta">{item.stageLabel}</span>
+              <span class="tag-chip resource-format">{item.format}</span>
+            </div>
+
+            <div class="resource-body">
+              <div class="resource-copy">
+                <h2 class="display resource-title">
+                  <a
+                    href={item.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="resource-title-link"
+                  >
+                    {item.title}
+                  </a>
+                </h2>
+                <p class="resource-oneliner">{item.oneLiner}</p>
+              </div>
+
+              <a
+                href={item.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="pill-btn pill-btn-primary resource-cta"
+              >
+                <span>Open</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </article>
+        </li>
+      ))
+    }
+  </ol>
+</BaseLayout>

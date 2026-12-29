@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { profile } from '../data/profile';
+---
+
+<BaseLayout
+  title={`404 — ${profile.name}`}
+  description="Page not found on Kalash Shah's portfolio."
+  canonicalPath="/404.html"
+  markdownPath="/llms.txt"
+  noindex={true}
+>
+  <section class="surface-card" style="padding: 2.5rem 2rem; max-width: 38rem; margin: 3rem auto;">
+    <p class="eyebrow">Error 404</p>
+    <h1 class="display page-title">Nothing at this address</h1>
+    <p style="margin: 0.85rem 0 1.5rem; color: var(--fg-muted);">
+      That page doesn’t exist. Head back to one of the main sections below.
+    </p>
+    <div class="chip-row">
+      <a href="/" class="pill-btn pill-btn-primary">Home</a>
+      <a href="/publications/" class="pill-btn">Papers</a>
+      <a href="/resources/" class="pill-btn">Resources</a>
+      <a href="/agent/" class="pill-btn">/agent/</a>
+    </div>
+  </section>
+</BaseLayout>

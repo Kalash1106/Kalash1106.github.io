@@ -1,0 +1,46 @@
+---
+import { profile } from '../../data/profile';
+---
+
+<div class="band">
+  <section class="section" id="highlights" aria-labelledby="highlights-title">
+    <div class="section-head reveal">
+      <h2 id="highlights-title" class="display section-title">Selected results</h2>
+    </div>
+
+    <div class="proud">
+      {
+        profile.proud.map((p, i) => {
+          const external = p.href.startsWith('http');
+          return (
+            <article class="proud-item reveal" style={`--reveal-delay: ${i * 50}ms`}>
+              <span class="proud-value">{p.value}</span>
+              <h3 class="proud-label">{p.label}</h3>
+              <p class="proud-why">{p.why}</p>
+              <div class="proud-actions font-mono-meta">
+                <a
+                  class="proud-link proud-link-primary"
+                  href={p.href}
+                  target={external ? '_blank' : undefined}
+                  rel={external ? 'noopener noreferrer' : undefined}
+                >
+                  {p.cta} {external ? '↗' : '→'}
+                </a>
+                {p.extraLinks?.map((extra) => (
+                  <a
+                    class="proud-link"
+                    href={extra.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {extra.label} ↗
+                  </a>
+                ))}
+              </div>
+            </article>
+          );
+        })
+      }
+    </div>
+  </section>
+</div>

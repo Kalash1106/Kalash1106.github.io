@@ -1,0 +1,472 @@
+---
+interface Props {
+  currentPath: string;
+  defaultMode?: 'human' | 'tokenmaxxer' | 'agent';
+}
+
+const { currentPath, defaultMode = 'human' } = Astro.props;
+
+const navLinks = [
+  { href: '/', match: '/', label: 'Home', cmd: '~/' },
+  { href: '/publications/', match: '/publications/', label: 'Papers', cmd: './papers' },
+  { href: '/#contact', match: '/#contact', label: 'Contact', cmd: './contact' },
+];
+
+function isActive(match: string, current: string): boolean {
+  if (match === '/') return current === '/' || current === '';
+  if (match.startsWith('/#')) return false;
+  return current.startsWith(match);
+}
+---
+
+<header
+  style="position: sticky; top: 0; z-index: 40; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--border);"
+>
+  <div class="page-shell">
+    <div class="nav-bar-row">
+      <!-- Brand (single DOM text node; TokenMaxxer/Agent labels rendered via CSS attr()) -->
+      <a
+        href="/"
+        aria-label="Kalash Shah home"
+        class="brand-link"
+        data-tm-label="kalash@kalash1106:~$"
+        data-agent-label="~/kalash"
+      >
+        <span class="brand-human">Kalash Shah</span>
+      </a>
+
+      <!-- Desktop Navigation Links -->
+      <nav aria-label="Primary navigation" class="desktop-nav">
+        {
+          navLinks.map((item) => {
+            const active = isActive(item.match, currentPath);
+            return (
+              <a
+                href={item.href}
+                aria-current={active ? 'page' : undefined}
+                class:list={['nav-item', active && 'nav-item-active']}
+                data-tm-label={item.cmd}
+              >
+                <span class="nav-item-text">{item.label}</span>
+              </a>
+            );
+          })
+        }
+      </nav>
+
+      <!-- Right Controls: Mode Switcher + Theme Symbol + CmdK + Mobile Menu -->
+      <div class="nav-controls">
+        <div role="group" aria-label="Interface mode switcher" class="mode-switch font-mono-meta">
+          <button
+            type="button"
+            class="mode-btn"
+            data-mode-btn="human"
+            aria-pressed={defaultMode === 'human' ? 'true' : 'false'}
+            title="Human — Editorial layout (Shortcut: 1)"
+          >
+            <svg class="mode-ico" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="8" r="4" />
+              <path d="M5 20c1.4-3.6 4.1-5 7-5s5.6 1.4 7 5" />
+            </svg>
+            <span>Human</span>
+          </button>
+          <button
+            type="button"
+            class="mode-btn"
+            data-mode-btn="tokenmaxxer"
+            aria-pressed={defaultMode === 'tokenmaxxer' ? 'true' : 'false'}
+            title="TokenMaxxer — Dense technical & shell view (Shortcut: 2)"
+          >
+            <svg class="mode-ico" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="4 17 10 11 4 5" />
+              <line x1="12" y1="19" x2="20" y2="19" />
+            </svg>
+            <span>TokenMaxxer</span>
+          </button>
+          <a
+            href="/agent/"
+            class="mode-btn"
+            data-mode-btn="agent"
+            aria-pressed={defaultMode === 'agent' ? 'true' : 'false'}
+            title="Agent — Raw Markdown & LLM endpoints (Shortcut: 3)"
+          >
+            <svg class="mode-ico" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M8 5H6a2 2 0 0 0-2 2v3a2 2 0 0 1-2 2 2 2 0 0 1 2 2v3a2 2 0 0 0 2 2h2" />
+              <path d="M16 5h2a2 2 0 0 1 2 2v3a2 2 0 0 0 2 2 2 2 0 0 0-2 2v3a2 2 0 0 1-2 2h-2" />
+            </svg>
+            <span>Agent</span>
+          </a>
+        </div>
+
+        <button
+          id="theme-toggle-btn"
+          type="button"
+          class="icon-ctl icon-ctl-square desktop-only-ctl"
+          aria-label="Switch to dark theme"
+          title="Switch to dark theme"
+        >
+          <svg class="theme-sym theme-sym-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2" />
+            <path d="M12 20v2" />
+            <path d="m4.93 4.93 1.41 1.41" />
+            <path d="m17.66 17.66 1.41 1.41" />
+            <path d="M2 12h2" />
+            <path d="M20 12h2" />
+            <path d="m6.34 17.66-1.41 1.41" />
+            <path d="m19.07 4.93-1.41 1.41" />
+          </svg>
+          <svg class="theme-sym theme-sym-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+          </svg>
+        </button>
+
+        <button
+          id="palette-trigger-btn"
+          type="button"
+          class="icon-ctl font-mono-meta desktop-only-ctl"
+          aria-label="Open command palette or terminal"
+          title="Open palette / terminal (Ctrl+K or /)"
+        >
+          <span>⌘K</span>
+        </button>
+
+        <button
+          id="mobile-menu-btn"
+          type="button"
+          class="icon-ctl font-mono-meta mobile-only-ctl"
+          aria-expanded="false"
+          aria-controls="mobile-nav-drawer"
+          aria-label="Toggle navigation menu"
+        >
+          <span id="mobile-menu-label">menu</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-nav-drawer" class="mobile-drawer" hidden>
+      <nav aria-label="Mobile navigation" style="display: flex; flex-direction: column; gap: 0.25rem; padding: 0.75rem 0;">
+        {
+          navLinks.map((item) => {
+            const active = isActive(item.match, currentPath);
+            return (
+              <a
+                href={item.href}
+                aria-current={active ? 'page' : undefined}
+                class:list={['mobile-nav-link', active && 'nav-item-active']}
+              >
+                {item.label}
+              </a>
+            );
+          })
+        }
+        <a href="/resources/" class="mobile-nav-link">Resources (AI Roadmap)</a>
+        <a href="/agent/" class="mobile-nav-link font-mono-meta">/agent/ (Markdown Hub)</a>
+        <div style="display: flex; gap: 0.5rem; padding-top: 0.5rem; border-top: 1px solid var(--border); margin-top: 0.35rem;">
+          <button
+            type="button"
+            class="pill-btn"
+            data-mobile-theme-trigger
+            aria-label="Toggle theme"
+            style="flex: 1; justify-content: center;"
+          >
+            <svg class="theme-sym theme-sym-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2" />
+              <path d="M12 20v2" />
+              <path d="m4.93 4.93 1.41 1.41" />
+              <path d="m17.66 17.66 1.41 1.41" />
+              <path d="M2 12h2" />
+              <path d="M20 12h2" />
+              <path d="m6.34 17.66-1.41 1.41" />
+              <path d="m19.07 4.93-1.41 1.41" />
+            </svg>
+            <svg class="theme-sym theme-sym-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+            </svg>
+            <span class="sr-only" data-mobile-theme-sr>Toggle theme</span>
+          </button>
+          <button
+            type="button"
+            class="pill-btn"
+            data-mobile-palette-trigger
+            style="flex: 1; justify-content: center;"
+          >
+            Terminal / ⌘K
+          </button>
+        </div>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<style>
+  /* Clean responsive 2-row header on <640px so Human | TokenMaxxer | Agent never clips even at 320px */
+  .nav-bar-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.55rem 0;
+  }
+
+  .brand-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-weight: 600;
+    font-size: 0.92rem;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    flex-shrink: 0;
+    order: 1;
+  }
+
+  .brand-human {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.05rem;
+    letter-spacing: -0.025em;
+    line-height: 1;
+  }
+
+  :global(html[data-ui-mode="tokenmaxxer"]) .brand-human,
+  :global(html[data-ui-mode="agent"]) .brand-human {
+    display: none;
+  }
+  :global(html[data-ui-mode="tokenmaxxer"]) .brand-link::after {
+    content: attr(data-tm-label);
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--accent);
+  }
+  :global(html[data-ui-mode="agent"]) .brand-link::after {
+    content: attr(data-agent-label);
+    font-family: var(--font-mono);
+    font-size: 0.88rem;
+  }
+
+  .nav-controls {
+    display: contents;
+  }
+
+  .mobile-only-ctl {
+    display: inline-flex;
+    order: 2;
+  }
+
+  .mode-switch {
+    order: 3;
+    flex-basis: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: center;
+    gap: 0.18rem;
+    padding: 3px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-pill);
+    background: var(--surface-subtle);
+    font-size: 0.72rem;
+    line-height: 1.25;
+  }
+
+  .desktop-nav {
+    display: none;
+    align-items: center;
+    gap: 0.18rem;
+    flex-shrink: 0;
+  }
+
+  .nav-item {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.34rem 0.62rem;
+    font-size: 0.875rem;
+    color: var(--fg-muted);
+    border-radius: var(--radius-pill);
+    transition: color 150ms ease, background-color 150ms ease;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  :global(html[data-ui-mode="tokenmaxxer"]) .nav-item-text {
+    display: none;
+  }
+  :global(html[data-ui-mode="tokenmaxxer"]) .nav-item::after {
+    content: attr(data-tm-label);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+  }
+
+  .nav-item:hover {
+    color: var(--fg);
+    background: var(--surface-subtle);
+  }
+
+  .nav-item-active {
+    color: var(--fg);
+    font-weight: 600;
+    background: var(--surface-subtle);
+  }
+
+  .mode-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.28rem;
+    padding: 0.28rem 0.45rem;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--fg-muted);
+    border-radius: var(--radius-pill);
+    transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+    white-space: nowrap;
+    font-weight: 500;
+  }
+
+  .mode-ico {
+    flex-shrink: 0;
+  }
+
+  .mode-btn:hover {
+    color: var(--fg);
+    background: var(--surface);
+  }
+
+  .mode-btn[data-mode-btn="human"][aria-pressed="true"] {
+    background: var(--brand);
+    color: #fff;
+    border-color: var(--brand);
+    font-weight: 600;
+    box-shadow: 0 1px 6px color-mix(in srgb, var(--brand) 35%, transparent);
+  }
+
+  .mode-btn[data-mode-btn="tokenmaxxer"][aria-pressed="true"] {
+    background: #34d399;
+    color: #06130e;
+    border-color: #34d399;
+    font-weight: 700;
+    box-shadow: 0 0 12px rgba(52, 211, 153, 0.35);
+  }
+
+  .mode-btn[data-mode-btn="agent"][aria-pressed="true"] {
+    background: var(--fg);
+    color: var(--bg);
+    border-color: var(--fg);
+    font-weight: 600;
+  }
+
+  .icon-ctl {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 2rem;
+    padding: 0 0.52rem;
+    font-size: 0.72rem;
+    color: var(--fg-muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    transition: color 150ms ease, border-color 150ms ease, background-color 150ms ease;
+    white-space: nowrap;
+  }
+
+  .icon-ctl-square {
+    width: 2rem;
+    padding: 0;
+  }
+
+  .icon-ctl:hover {
+    color: var(--fg);
+    border-color: var(--border-strong);
+    background: var(--surface-hover);
+  }
+
+  .icon-ctl[data-disabled="true"] {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  .theme-sym {
+    display: none;
+  }
+
+  :global(html[data-theme="light"]:not([data-ui-mode="tokenmaxxer"])) .theme-sym-sun {
+    display: block;
+  }
+  :global(html[data-theme="dark"]) .theme-sym-moon,
+  :global(html[data-ui-mode="tokenmaxxer"]) .theme-sym-moon {
+    display: block;
+  }
+
+  .desktop-only-ctl {
+    display: none;
+  }
+
+  .mobile-drawer {
+    border-top: 1px solid var(--border);
+  }
+
+  .mobile-nav-link {
+    padding: 0.55rem 0.65rem;
+    font-size: 0.9rem;
+    color: var(--fg-muted);
+    border-radius: var(--radius-sm);
+  }
+
+  .mobile-nav-link:hover {
+    background: var(--surface-subtle);
+    color: var(--fg);
+  }
+
+  /* Tablet: single clean row */
+  @media (min-width: 640px) {
+    .nav-bar-row {
+      flex-wrap: nowrap;
+      padding: 0;
+      min-height: 3.65rem;
+      gap: 0.55rem;
+    }
+    .brand-link {
+      font-size: 0.9375rem;
+    }
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      flex-shrink: 0;
+      order: 3;
+    }
+    .mode-switch {
+      order: unset;
+      flex-basis: auto;
+      display: inline-flex;
+      gap: 0.14rem;
+      padding: 3px;
+      font-size: 0.72rem;
+    }
+    .mode-btn {
+      padding: 0.25rem 0.52rem;
+    }
+    .mobile-only-ctl {
+      order: unset;
+    }
+  }
+
+  /* Split-screen & Desktop (>= 820px): keep inline nav links + theme + CmdK visible */
+  @media (min-width: 820px) {
+    .desktop-nav {
+      display: flex;
+      order: 2;
+    }
+    .desktop-only-ctl {
+      display: inline-flex;
+    }
+    .mobile-only-ctl,
+    .mobile-drawer {
+      display: none !important;
+    }
+  }
+</style>

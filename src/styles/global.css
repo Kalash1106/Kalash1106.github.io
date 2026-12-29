@@ -1,0 +1,546 @@
+/* ==========================================================================
+   Token System
+   Human: warm editorial (light default / dark)
+   TokenMaxxer: obsidian terminal
+   Agent: raw Markdown view (shares Human colour tokens, mono type)
+   ========================================================================== */
+
+:root,
+html[data-ui-mode="human"][data-theme="light"],
+html[data-ui-mode="agent"][data-theme="light"] {
+  --font-sans: "Geist Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-display: var(--font-sans);
+  --font-body: var(--font-sans);
+
+  --bg: #fbf9f6;
+  --surface: #ffffff;
+  --surface-subtle: #f5f1ea;
+  --surface-hover: #f0ebe2;
+  --border: #e8e2d9;
+  --border-strong: #d6cec2;
+
+  --fg: #1c1917;
+  --fg-muted: #57534e;
+  --fg-subtle: #6b645c;
+
+  /* accent = primary button ink; brand = the warm highlight */
+  --accent: #1c1917;
+  --accent-fg: #fbf9f6;
+  --brand: #c2410c;
+  --brand-soft: #fff1e7;
+  --accent-secondary: #c2410c;
+  --link: #1c1917;
+  --link-hover: #c2410c;
+
+  --badge-main-bg: #1c1917;
+  --badge-main-fg: #fbf9f6;
+  --badge-main-border: #1c1917;
+
+  --badge-workshop-bg: #f5f1ea;
+  --badge-workshop-fg: #292524;
+  --badge-workshop-border: #d6cec2;
+
+  --kind-work: #c2410c;
+  --kind-school: #0f766e;
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-pill: 999px;
+
+  --shadow-soft: 0 1px 2px rgba(28, 25, 23, 0.04), 0 8px 24px rgba(28, 25, 23, 0.06);
+  --shell: 1080px;
+}
+
+html[data-ui-mode="human"][data-theme="dark"],
+html[data-ui-mode="agent"][data-theme="dark"] {
+  --bg: #14110f;
+  --surface: #1c1816;
+  --surface-subtle: #231e1b;
+  --surface-hover: #2a2420;
+  --border: #2e2723;
+  --border-strong: #433b35;
+
+  --fg: #f5f1ec;
+  --fg-muted: #b5ada4;
+  --fg-subtle: #9d958c;
+
+  --accent: #f5f1ec;
+  --accent-fg: #14110f;
+  --brand: #fb923c;
+  --brand-soft: rgba(251, 146, 60, 0.12);
+  --accent-secondary: #fb923c;
+  --link: #f5f1ec;
+  --link-hover: #fb923c;
+
+  --badge-main-bg: #f5f1ec;
+  --badge-main-fg: #14110f;
+  --badge-main-border: #f5f1ec;
+
+  --badge-workshop-bg: #231e1b;
+  --badge-workshop-fg: #e7e1d9;
+  --badge-workshop-border: #433b35;
+
+  --kind-work: #fb923c;
+  --kind-school: #2dd4bf;
+
+  --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+html[data-ui-mode="tokenmaxxer"] {
+  --font-body: var(--font-mono);
+  --font-display: var(--font-mono);
+
+  --bg: #0a0b0d;
+  --surface: #101216;
+  --surface-subtle: #151921;
+  --surface-hover: #1a202a;
+  --border: #1f2630;
+  --border-strong: #2d3748;
+
+  --fg: #e6edf3;
+  --fg-muted: #a6b1c0;
+  --fg-subtle: #8893a4;
+
+  --accent: #34d399;
+  --accent-fg: #06130e;
+  --brand: #34d399;
+  --brand-soft: rgba(52, 211, 153, 0.08);
+  --accent-secondary: #22d3ee;
+  --link: #34d399;
+  --link-hover: #22d3ee;
+
+  --badge-main-bg: rgba(52, 211, 153, 0.14);
+  --badge-main-fg: #34d399;
+  --badge-main-border: rgba(52, 211, 153, 0.35);
+
+  --badge-workshop-bg: rgba(34, 211, 238, 0.1);
+  --badge-workshop-fg: #22d3ee;
+  --badge-workshop-border: rgba(34, 211, 238, 0.3);
+
+  --kind-work: #34d399;
+  --kind-school: #22d3ee;
+
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --radius-pill: 2px;
+  --shadow-soft: none;
+}
+
+html[data-ui-mode="agent"] {
+  --font-body: var(--font-mono);
+  --font-display: var(--font-mono);
+}
+
+/* ==========================================================================
+   Base
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-size: inherit;
+  font-weight: inherit;
+  margin: 0;
+}
+
+p {
+  margin: 0;
+}
+
+ol,
+ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+code,
+kbd,
+pre {
+  font-family: var(--font-mono);
+  font-size: 1em;
+}
+
+[hidden]:where(:not([hidden="until-found"])) {
+  display: none !important;
+}
+
+html {
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  overflow-x: clip;
+}
+
+html[data-ui-mode="tokenmaxxer"] body {
+  font-size: 14px;
+  line-height: 1.65;
+  background-image: radial-gradient(rgba(52, 211, 153, 0.09) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+html[data-ui-mode="agent"] body {
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+
+button {
+  cursor: pointer;
+}
+
+img,
+svg {
+  display: block;
+  vertical-align: middle;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+::selection {
+  background: var(--brand);
+  color: var(--bg);
+}
+
+.font-mono-meta {
+  font-family: var(--font-mono);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* ==========================================================================
+   Human vs Machine content toggling and mode helpers
+   ========================================================================== */
+
+.machine-content {
+  display: none;
+}
+
+html[data-ui-mode="agent"] .human-content {
+  display: none;
+}
+
+html[data-ui-mode="agent"] .machine-content {
+  display: block;
+}
+
+.tokenmaxxer-only {
+  display: none;
+}
+html[data-ui-mode="tokenmaxxer"] .tokenmaxxer-only {
+  display: initial;
+}
+.tokenmaxxer-only-flex {
+  display: none;
+}
+html[data-ui-mode="tokenmaxxer"] .tokenmaxxer-only-flex {
+  display: flex;
+}
+
+/* ==========================================================================
+   Layout primitives
+   ========================================================================== */
+
+.page-shell {
+  width: 100%;
+  max-width: var(--shell);
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+
+@media (min-width: 768px) {
+  .page-shell {
+    padding-inline: 2rem;
+  }
+}
+
+.surface-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  transition: border-color 150ms ease, background-color 150ms ease, box-shadow 200ms ease;
+}
+
+.surface-card:hover {
+  border-color: var(--border-strong);
+}
+
+article.surface-card:target {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px var(--brand-soft);
+}
+
+/* Eyebrow / section label */
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--brand);
+  font-weight: 500;
+  margin: 0 0 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+html[data-ui-mode="tokenmaxxer"] .eyebrow {
+  color: var(--accent-secondary);
+}
+
+html[data-ui-mode="tokenmaxxer"] .eyebrow::before {
+  content: "//";
+  color: var(--accent);
+}
+
+/* Display type (Geist Sans Bold in Human, mono elsewhere) */
+.display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  margin: 0;
+  color: var(--fg);
+}
+
+html[data-ui-mode="tokenmaxxer"] .display,
+html[data-ui-mode="agent"] .display {
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.page-title {
+  font-size: clamp(2rem, 4.2vw, 2.9rem);
+}
+
+.page-lede {
+  margin: 1rem 0 0;
+  max-width: 40rem;
+  color: var(--fg-muted);
+  font-size: 1.0625rem;
+}
+
+html[data-ui-mode="tokenmaxxer"] .page-title {
+  font-size: clamp(1.6rem, 3.4vw, 2.2rem);
+}
+
+.page-header {
+  padding: 1.5rem 0 2rem;
+  margin-bottom: 2rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.prose-link {
+  color: var(--link);
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 3px;
+  transition: color 150ms ease, text-decoration-color 150ms ease;
+}
+
+.prose-link:hover {
+  color: var(--link-hover);
+  text-decoration-color: var(--link-hover);
+}
+
+.pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.9rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  line-height: 1.2;
+  color: var(--fg);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease, transform 150ms ease;
+}
+
+.pill-btn:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
+}
+
+.pill-btn-primary {
+  background: var(--accent);
+  color: var(--accent-fg);
+  border-color: var(--accent);
+}
+
+.pill-btn-primary:hover {
+  opacity: 0.9;
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+
+.tag-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.18rem 0.6rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  line-height: 1.3;
+  color: var(--fg-muted);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+}
+
+.role-badge-main {
+  background: var(--badge-main-bg);
+  color: var(--badge-main-fg);
+  border: 1px solid var(--badge-main-border);
+}
+
+.role-badge-workshop {
+  background: var(--badge-workshop-bg);
+  color: var(--badge-workshop-fg);
+  border: 1px solid var(--badge-workshop-border);
+}
+
+.markdown-pre {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  color: var(--fg);
+}
+
+/* ==========================================================================
+   Glossary terms (attribute-driven: zero child text nodes in DOM)
+   - Human mode: shared floating #ks-tooltip (clamped inside viewport)
+   - TokenMaxxer mode: disabled (technical readers don't get ELI5 popups)
+   - No-JS fallback: pure CSS attr(data-def)
+   ========================================================================== */
+
+.term {
+  position: relative;
+  cursor: help;
+  border-bottom: 1.5px dotted var(--brand);
+  outline-offset: 2px;
+}
+
+html[data-ui-mode="tokenmaxxer"] .term {
+  border-bottom: 0;
+  cursor: inherit;
+}
+
+.ks-tooltip {
+  position: fixed;
+  z-index: 80;
+  max-width: min(19rem, calc(100vw - 24px));
+  padding: 0.6rem 0.8rem;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.45;
+  text-align: left;
+  color: var(--bg);
+  background: var(--fg);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-soft);
+  pointer-events: none;
+}
+
+.ks-tooltip[hidden] {
+  display: none;
+}
+
+html:not(.js) .term[data-def]:hover::after,
+html:not(.js) .term[data-def]:focus::after {
+  content: attr(data-def);
+  position: absolute;
+  z-index: 50;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(18rem, calc(100vw - 24px));
+  padding: 0.6rem 0.8rem;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  white-space: normal;
+  color: var(--bg);
+  background: var(--fg);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-soft);
+  pointer-events: none;
+}

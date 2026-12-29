@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://kalash1106.github.io/sitemap.xml
+
+# AI Agent & LLM-friendly endpoints
+# Compact directory: https://kalash1106.github.io/llms.txt
+# Complete dossier:  https://kalash1106.github.io/llms-full.txt
+# Structured JSON:   https://kalash1106.github.io/agent.json
+# Agent UI route:    https://kalash1106.github.io/agent/

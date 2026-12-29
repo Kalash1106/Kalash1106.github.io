@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/home/Hero.astro';
+import ProudMoments from '../components/home/ProudMoments.astro';
+import Timeline from '../components/home/Timeline.astro';
+import Themes from '../components/home/Themes.astro';
+import Contact from '../components/home/Contact.astro';
+import { profile } from '../data/profile';
+import { buildHomeJsonLd } from '../lib/jsonld';
+---
+
+<BaseLayout
+  title={`${profile.name} — ${profile.title}`}
+  description={profile.shortBio}
+  canonicalPath="/"
+  markdownPath="/index.md"
+  jsonLd={buildHomeJsonLd}
+>
+  <Hero />
+  <ProudMoments />
+  <Timeline />
+  <Themes />
+  <Contact />
+
+  <script>
+    import '../scripts/home.ts';
+  </script>
+</BaseLayout>

@@ -1,0 +1,53 @@
+---
+import { profile } from '../../data/profile';
+---
+
+<div class="band">
+  <section class="section contact" id="contact" aria-labelledby="contact-title">
+    <div class="reveal">
+      <p class="eyebrow">Contact</p>
+      <h2
+        id="contact-title"
+        class="display contact-title"
+        data-tech-copy={profile.contact.technicalHeading}
+      >
+        {profile.contact.heading}
+      </h2>
+      <p>{profile.contact.blurb}</p>
+
+      <div class="contact-email-row font-mono-meta">
+        <a href={`mailto:${profile.email}`} class="prose-link contact-email-addr">
+          {profile.email}
+        </a>
+        <button
+          type="button"
+          class="pill-btn contact-copy-btn"
+          data-copy-email={profile.email}
+          data-default-label="Copy email"
+        >
+          Copy email
+        </button>
+      </div>
+
+      <div class="hero-links" data-contact-links>
+        {
+          profile.links.map((link) => {
+            const isExternal = link.url.startsWith('http');
+            return (
+              <a
+                href={link.url}
+                target={isExternal ? '_blank' : undefined}
+                rel={isExternal ? 'noopener noreferrer' : undefined}
+                class:list={['pill-btn', link.kind === 'email' && 'pill-btn-primary']}
+              >
+                <span>{link.label}</span>
+                {isExternal && <span aria-hidden="true">↗</span>}
+              </a>
+            );
+          })
+        }
+        <a href="/agent/" class="pill-btn"><span>/agent/</span></a>
+      </div>
+    </div>
+  </section>
+</div>

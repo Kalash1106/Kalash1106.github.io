@@ -1,0 +1,33 @@
+---
+import { profile } from '../../data/profile';
+import { maybeTerm, termify } from '../../lib/glossary';
+---
+
+<div class="band">
+  <section class="section" id="what-i-do" aria-labelledby="what-i-do-title">
+    <div class="section-head reveal">
+      <h2 id="what-i-do-title" class="display section-title">What I work on</h2>
+    </div>
+
+    <div class="themes">
+      {
+        profile.themes.map((t, i) => (
+          <article class="theme reveal" data-theme-card style={`--reveal-delay: ${i * 50}ms`}>
+            <div class="theme-head">
+              <span class="theme-num">0{i + 1}</span>
+              <span class="theme-cat tokenmaxxer-only font-mono-meta">{t.category}</span>
+            </div>
+            <h3 class="display theme-title">{t.title}</h3>
+            <p data-tech-copy={t.technical} set:html={termify(t.plain)} />
+            <div class="theme-tools">
+              <span class="theme-tools-label">Tools &amp; methods</span>
+              <div class="chip-row">
+                {t.tools.map((tool) => <span class="tag-chip" set:html={maybeTerm(tool)} />)}
+              </div>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+</div>

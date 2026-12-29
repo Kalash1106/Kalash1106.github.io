@@ -1,0 +1,116 @@
+---
+import { SITE_URL, profile } from '../data/profile';
+import { publications } from '../data/publications';
+import { resources } from '../data/resources';
+
+interface Props {
+  markdownPath: string;
+  markdownUrl: string;
+  ssrMarkdownContent?: string;
+  isAgentRoute?: boolean;
+}
+
+const { markdownPath, markdownUrl, ssrMarkdownContent, isAgentRoute = false } = Astro.props;
+const curlCommand = `curl -s ${markdownUrl}`;
+const rawButtonLabel = markdownPath.endsWith('.md') ? 'Raw .md' : 'Raw file';
+
+const directoryLinks = [
+  { path: '/llms.txt', desc: 'compact LLM directory' },
+  { path: '/llms-full.txt', desc: 'all sections in one Markdown file' },
+  { path: '/agent.json', desc: 'structured JSON profile, papers & resources' },
+  { path: '/index.md', desc: 'overview, results, journey & tools' },
+  { path: '/publications.md', desc: `${publications.length} peer-reviewed papers` },
+  { path: '/resources.md', desc: `${resources.length}-step AI learning roadmap` },
+];
+---
+
+<section aria-label="Agent Markdown Representation">
+  <!-- Single Clean Action Header -->
+  <div
+    class="surface-card agent-header-card"
+    style="padding: 1rem 1.1rem; margin-bottom: 1.25rem; display: flex; flex-direction: column; gap: 0.75rem;"
+  >
+    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.65rem;">
+      <div style="display: flex; flex-direction: column; gap: 0.25rem;">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; font-size: 0.8rem;">
+          {
+            isAgentRoute ? (
+              <h1 style="margin: 0; font-size: 0.84rem; font-weight: 700; color: var(--fg); padding: 0.12rem 0.48rem; background: var(--surface-subtle); border: 1px solid var(--border-strong); border-radius: 3px;">
+                AGENT MODE · {profile.name}
+              </h1>
+            ) : (
+              <span style="font-weight: 700; color: var(--fg); padding: 0.1rem 0.45rem; background: var(--surface-subtle); border: 1px solid var(--border-strong); border-radius: 3px;">
+                AGENT MODE
+              </span>
+            )
+          }
+          <a href={markdownPath} class="prose-link">{markdownPath}</a>
+        </div>
+        <span style="font-size: 0.75rem; color: var(--fg-muted);">
+          Raw Markdown &amp; LLM-ready view. Switch back to
+          <button type="button" class="agent-mode-inline-btn" data-mode-inline="human">Human (1)</button>
+          or
+          <button type="button" class="agent-mode-inline-btn" data-mode-inline="tokenmaxxer">TokenMaxxer (2)</button>
+          anytime.
+        </span>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem;">
+        <button type="button" class="pill-btn pill-btn-primary" data-copy-markdown>
+          Copy Markdown
+        </button>
+        <a href={markdownPath} class="pill-btn">{rawButtonLabel}</a>
+      </div>
+    </div>
+
+    <div
+      style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.5rem 0.65rem; background: var(--surface-subtle); border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 0.76rem;"
+    >
+      <code style="overflow-wrap: anywhere; color: var(--fg-muted);">$ {curlCommand}</code>
+      <button
+        type="button"
+        class="pill-btn"
+        style="padding: 0.2rem 0.5rem; font-size: 0.7rem;"
+        data-copy-curl={curlCommand}
+      >
+        Copy curl
+      </button>
+    </div>
+  </div>
+
+  <!-- Verbatim Markdown Payload (SSR on /agent/, lazy-fetched on Human routes) -->
+  <article
+    class="surface-card"
+    style="padding: 1.25rem; margin-bottom: 1.75rem;"
+    aria-label="Raw Markdown Document"
+  >
+    <pre
+      class="markdown-pre"
+      data-markdown-payload
+      data-md-src={markdownPath}
+      data-loaded={ssrMarkdownContent ? 'true' : 'false'}
+    >{ssrMarkdownContent ?? ''}</pre>
+  </article>
+
+  <!-- Single Clean ~/kalash Directory Footer -->
+  <nav
+    aria-label="Agent file directory"
+    class="surface-card"
+    style="padding: 1rem 1.25rem; font-size: 0.8rem;"
+  >
+    <div style="font-weight: 600; margin-bottom: 0.65rem; color: var(--fg);">
+      ~/kalash <span style="color: var(--fg-subtle); font-weight: 400;">— {SITE_URL}</span>
+    </div>
+    <ul style="list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem;">
+      {
+        directoryLinks.map((entry) => (
+          <li style="display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: baseline;">
+            <a href={entry.path} class="prose-link" style="min-width: 10.5rem; font-weight: 500;">
+              {entry.path}
+            </a>
+            <span style="color: var(--fg-muted);"># {entry.desc}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</section>

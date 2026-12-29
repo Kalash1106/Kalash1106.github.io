@@ -1,0 +1,193 @@
+---
+import '@fontsource/geist-sans/400.css';
+import '@fontsource/geist-sans/500.css';
+import '@fontsource/geist-sans/600.css';
+import '@fontsource/geist-sans/700.css';
+import '@fontsource/geist-mono/latin-400.css';
+import '@fontsource/geist-mono/latin-500.css';
+import '@fontsource/geist-mono/latin-600.css';
+import '@fontsource/geist-mono/latin-700.css';
+import '../styles/global.css';
+import '../styles/home.css';
+
+import { getImage } from 'astro:assets';
+import portrait from '../assets/portrait.jpg';
+import Navbar from '../components/Navbar.astro';
+import AgentView from '../components/AgentView.astro';
+import CommandPalette from '../components/CommandPalette.astro';
+import { LAST_UPDATED, SITE_URL, profile } from '../data/profile';
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalPath: string;
+  markdownPath: string;
+  /** Only SSR verbatim Markdown content when explicitly requested (e.g. /agent/). */
+  ssrMarkdownContent?: string;
+  defaultMode?: 'human' | 'tokenmaxxer' | 'agent';
+  jsonLd?: Record<string, unknown> | ((ogImageUrl: string) => Record<string, unknown>);
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description,
+  canonicalPath,
+  markdownPath,
+  ssrMarkdownContent,
+  defaultMode = 'human',
+  jsonLd,
+  noindex = false,
+} = Astro.props;
+
+const canonicalUrl = `${SITE_URL}${canonicalPath}`;
+const markdownUrl = `${SITE_URL}${markdownPath}`;
+const ogImageAsset = await getImage({ src: portrait, width: 600, format: 'jpeg', quality: 82 });
+const ogImageUrl = `${SITE_URL}${ogImageAsset.src}`;
+const resolvedJsonLd = typeof jsonLd === 'function' ? jsonLd(ogImageUrl) : jsonLd;
+const serializedJsonLd = resolvedJsonLd
+  ? JSON.stringify(resolvedJsonLd).replace(/</g, '\\u003c')
+  : null;
+
+const isAgentDefault = defaultMode === 'agent';
+
+// Deduplicated absolute <link rel="alternate"> endpoints
+const alternateLinks: Array<{ type: string; href: string; title: string }> = [
+  { type: 'text/markdown', href: markdownUrl, title: 'Markdown representation' },
+  { type: 'text/plain', href: `${SITE_URL}/llms.txt`, title: 'LLM directory (llms.txt)' },
+  { type: 'text/plain', href: `${SITE_URL}/llms-full.txt`, title: 'Complete LLM portfolio' },
+  { type: 'application/json', href: `${SITE_URL}/agent.json`, title: 'Structured agent profile' },
+].filter(
+  (item, idx, arr) => arr.findIndex((other) => other.href === item.href) === idx,
+);
+---
+
+<!doctype html>
+<html
+  lang="en"
+  data-ui-mode={defaultMode}
+  data-theme="light"
+  data-default-mode={defaultMode}
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    {noindex ? <meta name="robots" content="noindex, nofollow" /> : <link rel="canonical" href={canonicalUrl} />}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <!-- OpenGraph & Twitter -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {!noindex && <meta property="og:url" content={canonicalUrl} />}
+    <meta property="og:site_name" content={profile.name} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:alt" content={profile.portraitAlt} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    <!-- Machine & AI-Agent Discovery (absolute, deduplicated) -->
+    {
+      alternateLinks.map((alt) => (
+        <link rel="alternate" type={alt.type} href={alt.href} title={alt.title} />
+      ))
+    }
+
+    {serializedJsonLd && <script type="application/ld+json" set:html={serializedJsonLd} />}
+
+    <!-- Minimal anti-FOUC mode + theme hydration before first paint -->
+    <script is:inline>
+      (function () {
+        var r = document.documentElement;
+        var a = Object.create(null);
+        a.human = 'human';
+        a.tokenmaxxer = 'tokenmaxxer';
+        a.agent = 'agent';
+        var d = a[r.getAttribute('data-default-mode') || 'human'] || 'human';
+        var q = a[(new URLSearchParams(location.search).get('mode') || '').toLowerCase()] || null;
+        var sm = null;
+        var st = null;
+        try {
+          sm = a[(localStorage.getItem('ks-ui-mode') || '').toLowerCase()] || null;
+          st = localStorage.getItem('ks-theme');
+        } catch (_) {}
+        var m = q || (d === 'agent' ? 'agent' : sm || d);
+        if (q) {
+          try { localStorage.setItem('ks-ui-mode', q); } catch (_) {}
+        }
+        r.setAttribute('data-ui-mode', m);
+        r.setAttribute('data-theme', st === 'dark' ? 'dark' : 'light');
+        r.classList.add('js');
+      })();
+    </script>
+  </head>
+  <body>
+    <Navbar currentPath={canonicalPath} defaultMode={defaultMode} />
+
+    <main class="page-shell" style="padding-top: 1rem; padding-bottom: 3rem;">
+      <div class="human-content" hidden={isAgentDefault} aria-hidden={isAgentDefault ? 'true' : undefined}>
+        <slot />
+      </div>
+
+      <div class="machine-content" hidden={!isAgentDefault} aria-hidden={!isAgentDefault ? 'true' : undefined}>
+        <AgentView
+          markdownPath={markdownPath}
+          markdownUrl={markdownUrl}
+          ssrMarkdownContent={ssrMarkdownContent}
+          isAgentRoute={isAgentDefault}
+        />
+      </div>
+    </main>
+
+    <footer
+      class="page-shell site-footer human-content"
+      hidden={isAgentDefault}
+      aria-hidden={isAgentDefault ? 'true' : undefined}
+    >
+      <div class="site-footer-row">
+        <div class="group font-mono-meta">
+          <span>{profile.name}</span>
+          <span aria-hidden="true" style="color: var(--fg-subtle);">·</span>
+          <span>{profile.location}</span>
+          <span aria-hidden="true" style="color: var(--fg-subtle);">·</span>
+          <span>Updated {LAST_UPDATED}</span>
+        </div>
+        <div class="group font-mono-meta">
+          {
+            profile.links.map((link) => {
+              const ext = link.url.startsWith('http');
+              return (
+                <a
+                  href={link.url}
+                  target={ext ? '_blank' : undefined}
+                  rel={ext ? 'noopener noreferrer' : undefined}
+                  class="prose-link"
+                >
+                  {link.label}
+                </a>
+              );
+            })
+          }
+          <a href="/resources/" class="prose-link">Resources</a>
+          <span aria-hidden="true" style="color: var(--fg-subtle);">·</span>
+          <a href="/agent/" class="prose-link">/agent/</a>
+          <a href="/llms.txt" class="prose-link">/llms.txt</a>
+          <a href="/agent.json" class="prose-link">/agent.json</a>
+        </div>
+      </div>
+    </footer>
+
+    <div id="ks-tooltip" class="ks-tooltip" role="tooltip" hidden></div>
+
+    <CommandPalette />
+
+    <script>
+      import '../scripts/site.ts';
+    </script>
+  </body>
+</html>

@@ -1,0 +1,51 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_URL, profile } from '../data/profile';
+import { publications } from '../data/publications';
+import { resources } from '../data/resources';
+import { renderLlmsFullTxt } from '../lib/markdown';
+
+const fullMarkdown = renderLlmsFullTxt();
+
+const endpoints = [
+  { path: '/llms.txt', desc: 'Compact LLM directory & quick facts' },
+  { path: '/llms-full.txt', desc: 'All sections in one Markdown file' },
+  { path: '/agent.json', desc: 'Structured JSON profile for scripts and tools' },
+  { path: '/index.md', desc: 'Overview page in raw Markdown' },
+  { path: '/publications.md', desc: `All ${publications.length} peer-reviewed papers` },
+  { path: '/resources.md', desc: `Chronological ${resources.length}-step AI learning roadmap` },
+];
+---
+
+<BaseLayout
+  title={`Agent Mode — ${profile.name}`}
+  description="Interactive Markdown viewer and LLM endpoints for Kalash Shah's portfolio."
+  canonicalPath="/agent/"
+  markdownPath="/llms-full.txt"
+  ssrMarkdownContent={fullMarkdown}
+  defaultMode="agent"
+>
+  <!-- Shown only if user explicitly toggles from Agent Mode to Human or TokenMaxxer while on /agent/ -->
+  <section class="page-header">
+    <p class="eyebrow">Agent &amp; LLM Surface</p>
+    <h2 class="display page-title">Machine-Readable Endpoints</h2>
+    <p class="page-lede">
+      Switch back to <strong>Agent</strong> mode (key <code class="tag-chip">3</code>) to inspect the complete single-file Markdown version directly on this page, or fetch any raw endpoint below.
+    </p>
+  </section>
+
+  <div class="surface-card" style="padding: 1.25rem;">
+    <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.7rem;">
+      {
+        endpoints.map((ep) => (
+          <li style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.5rem; padding-bottom: 0.65rem; border-bottom: 1px solid var(--border);">
+            <a href={ep.path} class="prose-link font-mono-meta" style="font-weight: 600;">
+              {SITE_URL}{ep.path}
+            </a>
+            <span style="font-size: 0.85rem; color: var(--fg-muted);">{ep.desc}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</BaseLayout>
